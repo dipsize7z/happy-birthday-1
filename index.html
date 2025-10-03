@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy Birthday</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Pacifico&display=swap');
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f9f3db;
+      overflow: hidden;
+      font-family: 'Fredoka One', cursive;
+      position: relative;
+    }
+
+    .happy_birthday {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(1.5em, 5vw, 2.5em);
+      color: #6b4e24;
+      padding: 0 10px;
+      animation: fadeIn 2s ease forwards;
+    }
+
+    .happy_birthday h1 {
+      margin: 0.2em 0;
+      letter-spacing: 3px;
+    }
+
+    .cake {
+      font-size: clamp(2.5em, 12vw, 5em);
+      margin: 0.2em 0;
+    }
+
+    .age {
+      font-size: clamp(1em, 4vw, 1.5em);
+      color: #a0522d;
+    }
+
+    /* Подпись */
+    .signature {
+      position: absolute;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: clamp(0.9em, 3vw, 1.2em);
+      color: #444;
+      font-family: 'Pacifico', cursive;
+      opacity: 0;
+      animation: fadeInUp 2s ease forwards;
+      animation-delay: 1.5s;
+    }
+
+    @keyframes fadeInUp {
+      0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Конфетти */
+    .confetti {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      opacity: 0.9;
+      will-change: transform;
+    }
+
+    .confetti.burst {
+      animation: burstUp 1s ease-out forwards;
+    }
+
+    @keyframes burstUp {
+      0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--x), var(--y)) rotate(360deg); opacity: 0; }
+    }
+
+    .confetti.fall {
+      top: -10px;
+      animation: fallDown 4s linear forwards;
+    }
+
+    @keyframes fallDown {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Хлопушки */
+    .popper {
+      position: absolute;
+      bottom: 10px;
+      font-size: clamp(1.5em, 6vw, 2em);
+    }
+    .popper.left { left: 20px; }
+    .popper.right { right: 20px; transform: scaleX(-1); }
+
+  </style>
+</head>
+<body>
+  <div class="happy_birthday">
+    <h1>HAPPY BIRTHDAY</h1>
+    <div class="age">18<sup>th</sup></div>
+    <div class="cake">🎂</div>
+    <h2>MY LOVE</h2>
+  </div>
+
+  <div class="signature">от Дилшад</div>
+
+  <!-- Хлопушки -->
+  <div class="popper left">🎊</div>
+  <div class="popper right">🎊</div>
+
+  <script>
+    const colors = ["#ff3838","#ff9f1a","#32ff7e","#18dcff","#7d5fff","#ff4d4d"];
+    const isMobile = window.innerWidth < 600; // меньше конфетти на телефоне
+
+    // Взрыв из хлопушек снизу
+    function burstConfetti(side) {
+      let count = isMobile ? 20 : 40; // меньше конфетти на телефоне
+      for (let i = 0; i < count; i++) {
+        let confetti = document.createElement("div");
+        confetti.className = "confetti burst";
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+        // стартовая позиция
+        confetti.style.bottom = "30px";
+        confetti.style.left = (side === "left" ? "40px" : "calc(100vw - 40px)");
+
+        // случайная траектория вверх
+        let x = (side === "left" ? Math.random() * 40 + 20 : -(Math.random() * 40 + 20)) + "vw";
+        let y = -(Math.random() * 60 + 30) + "vh";
+
+        confetti.style.setProperty("--x", x);
+        confetti.style.setProperty("--y", y);
+
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 1000);
+      }
+    }
+
+    // Падение конфетти сверху вниз
+    function fallingConfetti() {
+      let confetti = document.createElement("div");
+      confetti.className = "confetti fall";
+      confetti.style.left = Math.random() * 100 + "vw";
+      confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      document.body.appendChild(confetti);
+      setTimeout(() => confetti.remove(), 4000);
+    }
+
+    // Сначала хлопушки (один раз)
+    setTimeout(() => {
+      burstConfetti("left");
+      burstConfetti("right");
+
+      // потом включаем дождь сверху
+      setTimeout(() => {
+        setInterval(fallingConfetti, isMobile ? 400 : 200); // реже на телефоне
+      }, 1000);
+
+    }, 1000);
+  </script>
+</body>
+</html>
